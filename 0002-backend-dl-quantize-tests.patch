@@ -69,8 +69,8 @@ diff -ruN --no-dereference a/tests/CMakeLists.txt b/tests/CMakeLists.txt
  
      #
 diff -ruN --no-dereference a/tests/test-quantize-fns.cpp b/tests/test-quantize-fns.cpp
---- a/tests/test-quantize-fns.cpp	2026-09-14 15:34:19.000000000 +0200
-+++ b/tests/test-quantize-fns.cpp	2026-09-15 02:08:34.566775581 +0200
+--- a/tests/test-quantize-fns.cpp	2026-11-13 09:13:55.000000000 +0100
++++ b/tests/test-quantize-fns.cpp	2026-11-14 09:03:32.555899045 +0100
 @@ -2,6 +2,7 @@
  
  #include "ggml.h"
@@ -79,7 +79,7 @@ diff -ruN --no-dereference a/tests/test-quantize-fns.cpp b/tests/test-quantize-f
  
  #undef NDEBUG
  #include <assert.h>
-@@ -16,6 +17,39 @@
+@@ -17,6 +18,39 @@
  #pragma warning(disable: 4244 4267) // possible loss of data
  #endif
  
@@ -119,7 +119,7 @@ diff -ruN --no-dereference a/tests/test-quantize-fns.cpp b/tests/test-quantize-f
  constexpr float MAX_QUANTIZATION_REFERENCE_ERROR = 0.0001f;
  constexpr float MAX_QUANTIZATION_TOTAL_ERROR = 0.002f;
  constexpr float MAX_QUANTIZATION_TOTAL_ERROR_BINARY = 0.025f;
-@@ -89,7 +123,7 @@
+@@ -90,7 +124,7 @@
                                 const float * test_data1, const float * test_data2,
                                 const float * test_data3, const float * test_data4,
                                 const int nrc) {
@@ -128,7 +128,7 @@ diff -ruN --no-dereference a/tests/test-quantize-fns.cpp b/tests/test-quantize-f
      const size_t pad  = 64;
      const size_t bx   = ggml_row_size(src0_type, test_size) + pad;
      const size_t by   = ggml_row_size(qfns_cpu->vec_dot_type, test_size) + pad;
-@@ -132,7 +166,7 @@
+@@ -133,7 +167,7 @@
  }
  
  static int test_vec_dot_f32(bool verbose) {
@@ -137,7 +137,16 @@ diff -ruN --no-dereference a/tests/test-quantize-fns.cpp b/tests/test-quantize-f
      int num_failed = 0;
      for (int n : {1, 2, 3, 5, 7, 8, 15, 16, 17, 31, 33, 63, 67, 127, 129, 193, 255, 1023}) {
          std::vector<float> a(n);
-@@ -173,7 +207,7 @@
+@@ -201,7 +235,7 @@
+     static_assert(sizeof(ggml_fp8_e4m3_t) == 1);
+ 
+     const auto * traits = ggml_get_type_traits(GGML_TYPE_F8_E4M3);
+-    const auto * traits_cpu = ggml_get_type_traits_cpu(GGML_TYPE_F8_E4M3);
++    const auto * traits_cpu = g_ggml_get_type_traits_cpu(GGML_TYPE_F8_E4M3);
+     std::vector<uint8_t> encoded(256);
+     std::vector<uint8_t> roundtrip(256);
+     std::vector<float> decoded(256);
+@@ -320,7 +354,7 @@
      for (int i = 0; i < GGML_TYPE_COUNT; i++) {
          ggml_type type = (ggml_type) i;
          const auto * qfns = ggml_get_type_traits(type);
@@ -146,7 +155,7 @@ diff -ruN --no-dereference a/tests/test-quantize-fns.cpp b/tests/test-quantize-f
  
          // deprecated - skip
          if (qfns->blck_size == 0) {
-@@ -244,6 +278,10 @@
+@@ -427,6 +461,10 @@
  }
  
  int main(int argc, char * argv[]) {
@@ -157,7 +166,7 @@ diff -ruN --no-dereference a/tests/test-quantize-fns.cpp b/tests/test-quantize-f
      bool verbose = false;
  
      std::string arg;
-@@ -258,7 +296,7 @@
+@@ -441,7 +479,7 @@
          }
      }
  

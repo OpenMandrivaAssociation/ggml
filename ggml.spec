@@ -147,7 +147,9 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 #      is E4s. 0.28 already uses short for RDNA3/RDNA4 WMMA. ABF
 #      684110/684111 died on gfx908; the x4 operand would fail next.
 
-# 0002: test-quantize-{perf,fns} with GGML_BACKEND_DL via get_proc_address
+# 0002: test-quantize-{perf,fns} with GGML_BACKEND_DL via get_proc_address.
+#      1.0 added test_f8_e4m3, which called ggml_get_type_traits_cpu
+#      directly and failed to link (ABF 690551).
 # 0003: [i/N] progress; apply -o before counting so N is cases that run
 # 0004: GGML_MAX_NAME 160 (sd.cpp Flux/SDXL tensor names) + ComfyUI
 #      int8_tensorwise/convrot ops. CPU + Vulkan native; HIP uses
