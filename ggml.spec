@@ -23,7 +23,7 @@
 
 Summary:		Tensor library for machine learning
 Name:			ggml
-Version:		0.28.0
+Version:		1.0.0
 Release:		1
 License:		MIT
 Group:			System/Libraries
@@ -107,7 +107,8 @@ BuildOption:	-DGGML_FMA:BOOL=OFF
 BuildOption:	-DGGML_F16C:BOOL=OFF
 BuildOption:	-DGGML_AVX512:BOOL=OFF
 %endif
-# 0.28 removed GGML_CPU_AARCH64. ALL_VARIANTS still builds the ARM plugins.
+# 0.28 removed GGML_CPU_AARCH64. 1.0.0 still has no such option.
+# ALL_VARIANTS still builds the ARM plugins.
 %ifnarch %{aarch64}
 BuildOption:	-DGGML_OPENCL_USE_ADRENO_KERNELS:BOOL=OFF
 %endif
@@ -151,8 +152,8 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 # 0004: GGML_MAX_NAME 160 (sd.cpp Flux/SDXL tensor names) + ComfyUI
 #      int8_tensorwise/convrot ops. CPU + Vulkan native; HIP uses
 #      hipblasGemmEx I8→I32 with a naive kernel fallback (Vega etc.).
-#      Upstream 0.28 is OP_COUNT 102 (TOP_K_MASK) and RPC 8.0.1.
-#      The two extra ops make OP_COUNT 104 and RPC patch 8.0.2.
+#      Upstream 1.0 is OP_COUNT 99 and RPC 10.0.0.
+#      The two extra ops make OP_COUNT 101 and RPC patch 10.0.1.
 #      Must not revert 0002's get_proc_address quantize exports
 #      (ABF 649598–600 %pgo: "CPU backend does not export quantize API").
 #      The tests/CMakeLists.txt hunk has to apply after 0002, which
