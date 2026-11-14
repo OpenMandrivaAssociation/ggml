@@ -1820,9 +1820,8 @@ diff -ruN a/src/ggml.c b/src/ggml.c
 diff -ruN a/tests/CMakeLists.txt b/tests/CMakeLists.txt
 --- a/tests/CMakeLists.txt	2026-11-13 09:13:55.000000000 +0100
 +++ b/tests/CMakeLists.txt	2026-11-14 06:03:30.402792424 +0100
-@@ -169,6 +169,16 @@
+@@ -186,5 +186,15 @@
  set_property(TEST ${TEST_TARGET} PROPERTY ENVIRONMENT "LLVM_PROFILE_FILE=${TEST_TARGET}.profraw")
- 
  
 +#
 +# test-int8-convrot (CPU / optional --vulkan|--cuda)
