@@ -41,10 +41,10 @@ diff -ruN a/include/ggml.h b/include/ggml.h
          GGML_OP_COUNT,
      };
  
-@@ -1323,6 +1329,14 @@
-     GGML_API struct ggml_tensor * ggml_mul_mat_id(
-             struct ggml_context * ctx,
-             struct ggml_tensor  * as,
+@@ -1326,6 +1326,14 @@
+             struct ggml_tensor  * b,
+             struct ggml_tensor  * ids);
+ 
 +    GGML_API struct ggml_tensor * ggml_mul_mat_i8_tensorwise(
 +            struct ggml_context * ctx,
 +            struct ggml_tensor  * weight,
@@ -53,9 +53,9 @@ diff -ruN a/include/ggml.h b/include/ggml.h
 +            struct ggml_tensor  * bias,
 +            int                   convrot_group_size);
 +
-             struct ggml_tensor  * b,
-             struct ggml_tensor  * ids);
- 
+     // A: m columns, n rows,
+     // B: p columns, n rows,
+     // result is m columns, p rows
 @@ -1335,6 +1349,16 @@
              struct ggml_tensor  * b);
  

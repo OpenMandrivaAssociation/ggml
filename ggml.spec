@@ -156,6 +156,9 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 #      The two extra ops make OP_COUNT 101 and RPC patch 10.0.1.
 #      Must not revert 0002's get_proc_address quantize exports
 #      (ABF 649598–600 %pgo: "CPU backend does not export quantize API").
+#      ggml_mul_mat_i8_tensorwise is declared after ggml_mul_mat_id
+#      closes. 1.0's parameter list is four lines; a declaration inserted
+#      inside it does not compile (ABF 690508/690509).
 #      The tests/CMakeLists.txt hunk has to apply after 0002, which
 #      inserts test-quantize-* before if(NOT GGML_BACKEND_DL) and leaves
 #      one blank line there. The pristine file has two, and patch
