@@ -307,8 +307,8 @@ diff -ruN a/src/ggml-cpu/ggml-cpu.c b/src/ggml-cpu/ggml-cpu.c
                          if (node->src[1]->type != vec_dot_type) {
                              cur = ggml_row_size(vec_dot_type, ggml_nelements(node->src[1]));
 diff -ruN a/src/ggml-cpu/ggml-cpu.cpp b/src/ggml-cpu/ggml-cpu.cpp
---- a/src/ggml-cpu/ggml-cpu.cpp	2026-11-13 09:13:55.000000000 +0100
-+++ b/src/ggml-cpu/ggml-cpu.cpp	2026-11-14 06:03:30.397118111 +0100
+--- a/src/ggml-cpu/ggml-cpu.cpp	2026-11-14 08:02:50.657629436 +0100
++++ b/src/ggml-cpu/ggml-cpu.cpp	2026-11-14 08:02:50.659305538 +0100
 @@ -451,6 +451,31 @@
                  op->type != GGML_TYPE_IQ1_S   &&
                  op->type != GGML_TYPE_IQ1_M; // missing type_traits.from_float
@@ -341,10 +341,10 @@ diff -ruN a/src/ggml-cpu/ggml-cpu.cpp b/src/ggml-cpu/ggml-cpu.cpp
              if (ggml_get_op_params_i32(op, 1) == GGML_HINT_SRC0_IS_HADAMARD &&
                  src0->type == GGML_TYPE_F32 && op->type == GGML_TYPE_F32) {
                  return src1->type == GGML_TYPE_F32 || src1->type == GGML_TYPE_F16;
-@@ -459,6 +484,24 @@
-             return src1->type == GGML_TYPE_F32 ||
+@@ -460,6 +485,24 @@
                     src1->type == ggml_get_type_traits_cpu(src0->type)->vec_dot_type ||
                     ((src1->type == GGML_TYPE_F16 || src1->type == GGML_TYPE_BF16) &&
+                     ggml_get_type_traits_cpu(src0->type)->vec_dot_type == GGML_TYPE_F32);
 +        case GGML_OP_QUANTIZE_I8_CONVROT: {
 +            const int group_size = ggml_get_op_params_i32(op, 0);
 +            return src0->type == GGML_TYPE_F32 && op->type == GGML_TYPE_I8 &&
@@ -363,9 +363,9 @@ diff -ruN a/src/ggml-cpu/ggml-cpu.cpp b/src/ggml-cpu/ggml-cpu.cpp
 +            }
 +            return group_size == 1;
 +        }
-                     ggml_get_type_traits_cpu(src0->type)->vec_dot_type == GGML_TYPE_F32);
          case GGML_OP_SOFT_MAX_BACK: {
              if (op->src[0]->type != GGML_TYPE_F32 || op->src[1]->type != GGML_TYPE_F32) {
+                 return false;
 diff -ruN a/src/ggml-cpu/ops.cpp b/src/ggml-cpu/ops.cpp
 --- a/src/ggml-cpu/ops.cpp	2026-11-13 09:13:55.000000000 +0100
 +++ b/src/ggml-cpu/ops.cpp	2026-11-14 06:03:30.397752440 +0100

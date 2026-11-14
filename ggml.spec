@@ -159,6 +159,9 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 #      ggml_mul_mat_i8_tensorwise is declared after ggml_mul_mat_id
 #      closes. 1.0's parameter list is four lines; a declaration inserted
 #      inside it does not compile (ABF 690508/690509).
+#      The new ggml_cpu_supports_op cases go after MUL_MAT's return.
+#      Inserted inside that expression, clang reports "expected
+#      expression" on the case label (ABF 690537).
 #      The tests/CMakeLists.txt hunk has to apply after 0002, which
 #      inserts test-quantize-* before if(NOT GGML_BACKEND_DL) and leaves
 #      one blank line there. The pristine file has two, and patch
