@@ -23,7 +23,7 @@
 
 Summary:		Tensor library for machine learning
 Name:			ggml
-Version:		1.0.0
+Version:		1.1.1
 Release:		1
 License:		MIT
 Group:			System/Libraries
@@ -107,7 +107,7 @@ BuildOption:	-DGGML_FMA:BOOL=OFF
 BuildOption:	-DGGML_F16C:BOOL=OFF
 BuildOption:	-DGGML_AVX512:BOOL=OFF
 %endif
-# 0.28 removed GGML_CPU_AARCH64. 1.0.0 still has no such option.
+# 0.28 removed GGML_CPU_AARCH64. 1.1.1 still has no such option.
 # ALL_VARIANTS still builds the ARM plugins.
 %ifnarch %{aarch64}
 BuildOption:	-DGGML_OPENCL_USE_ADRENO_KERNELS:BOOL=OFF
@@ -150,12 +150,13 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 # 0002: test-quantize-{perf,fns} with GGML_BACKEND_DL via get_proc_address.
 #      1.0 added test_f8_e4m3, which called ggml_get_type_traits_cpu
 #      directly and failed to link (ABF 690551).
-# 0003: [i/N] progress; apply -o before counting so N is cases that run
+# 0003: [i/N] progress; apply -o before counting so N is cases that run.
+#      1.1 moved the driver into test_backend(); the counter lives there.
 # 0004: GGML_MAX_NAME 160 (sd.cpp Flux/SDXL tensor names) + ComfyUI
 #      int8_tensorwise/convrot ops. CPU + Vulkan native; HIP uses
 #      hipblasGemmEx I8→I32 with a naive kernel fallback (Vega etc.).
-#      Upstream 1.0 is OP_COUNT 99 and RPC 10.0.0.
-#      The two extra ops make OP_COUNT 101 and RPC patch 10.0.1.
+#      Upstream 1.1.1 is OP_COUNT 101 (SLEEP, SIGMOID_BACK) and RPC 10.0.2.
+#      The two extra ops make OP_COUNT 103 and RPC patch 10.0.3.
 #      Must not revert 0002's get_proc_address quantize exports
 #      (ABF 649598–600 %pgo: "CPU backend does not export quantize API").
 #      ggml_mul_mat_i8_tensorwise is declared after ggml_mul_mat_id

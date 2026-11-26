@@ -1,22 +1,22 @@
-diff -ruN a/include/ggml-rpc.h b/include/ggml-rpc.h
---- a/include/ggml-rpc.h	2026-11-13 09:13:55.000000000 +0100
-+++ b/include/ggml-rpc.h	2026-11-14 06:03:52.043484882 +0100
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/include/ggml-rpc.h b/include/ggml-rpc.h
+--- a/include/ggml-rpc.h	2026-11-26 07:40:09.000000000 +0100
++++ b/include/ggml-rpc.h	2026-11-26 14:20:22.633344657 +0100
 @@ -8,10 +8,10 @@
  
  #define RPC_PROTO_MAJOR_VERSION    10
  #define RPC_PROTO_MINOR_VERSION    0
--#define RPC_PROTO_PATCH_VERSION    0
-+#define RPC_PROTO_PATCH_VERSION    1
+-#define RPC_PROTO_PATCH_VERSION    2
++#define RPC_PROTO_PATCH_VERSION    3
  
  #ifdef  __cplusplus
--static_assert(GGML_OP_COUNT == 99, "GGML_OP_COUNT has changed - update RPC_PROTO_PATCH_VERSION");
-+static_assert(GGML_OP_COUNT == 101, "GGML_OP_COUNT has changed - update RPC_PROTO_PATCH_VERSION");
+-static_assert(GGML_OP_COUNT == 101, "GGML_OP_COUNT has changed - update RPC_PROTO_PATCH_VERSION");
++static_assert(GGML_OP_COUNT == 103, "GGML_OP_COUNT has changed - update RPC_PROTO_PATCH_VERSION");
  #endif
  
  #define GGML_RPC_MAX_SERVERS       16
-diff -ruN a/include/ggml.h b/include/ggml.h
---- a/include/ggml.h	2026-11-13 09:13:55.000000000 +0100
-+++ b/include/ggml.h	2026-11-14 06:03:30.396204427 +0100
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/include/ggml.h b/include/ggml.h
+--- a/include/ggml.h	2026-11-26 07:40:09.000000000 +0100
++++ b/include/ggml.h	2026-11-26 14:19:46.950510633 +0100
 @@ -53,9 +53,12 @@
  #define GGML_MAX_OP_PARAMS      64
  
@@ -31,9 +31,9 @@ diff -ruN a/include/ggml.h b/include/ggml.h
  #define GGML_DEFAULT_N_THREADS  4
  #define GGML_DEFAULT_GRAPH_SIZE 2048
  
-@@ -429,6 +432,9 @@
+@@ -435,6 +438,9 @@
  
-         GGML_OP_GLU,
+         GGML_OP_SIGMOID_BACK,
  
 +        GGML_OP_REGULAR_HADAMARD,
 +        GGML_OP_QUANTIZE_I8_CONVROT,
@@ -41,7 +41,7 @@ diff -ruN a/include/ggml.h b/include/ggml.h
          GGML_OP_COUNT,
      };
  
-@@ -1326,6 +1326,14 @@
+@@ -1335,6 +1341,14 @@
              struct ggml_tensor  * b,
              struct ggml_tensor  * ids);
  
@@ -56,7 +56,7 @@ diff -ruN a/include/ggml.h b/include/ggml.h
      // A: m columns, n rows,
      // B: p columns, n rows,
      // result is m columns, p rows
-@@ -1335,6 +1349,16 @@
+@@ -1344,6 +1358,16 @@
              struct ggml_tensor  * b);
  
      //
@@ -73,10 +73,10 @@ diff -ruN a/include/ggml.h b/include/ggml.h
      // operations on tensors without backpropagation
      //
  
-diff -ruN a/src/ggml-backend-meta.cpp b/src/ggml-backend-meta.cpp
---- a/src/ggml-backend-meta.cpp	2026-11-13 09:13:55.000000000 +0100
-+++ b/src/ggml-backend-meta.cpp	2026-11-14 06:03:30.396557543 +0100
-@@ -1126,6 +1126,10 @@
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-backend-meta.cpp b/src/ggml-backend-meta.cpp
+--- a/src/ggml-backend-meta.cpp	2026-11-26 07:40:09.000000000 +0100
++++ b/src/ggml-backend-meta.cpp	2026-11-26 14:19:46.950732416 +0100
+@@ -1143,6 +1143,10 @@
              case GGML_OP_GLU: {
                  split_state = handle_generic(src_ss, /*scalar_only =*/ false);
              } break;
@@ -87,10 +87,10 @@ diff -ruN a/src/ggml-backend-meta.cpp b/src/ggml-backend-meta.cpp
              default: {
                  GGML_ABORT("ggml op not implemented: %s", ggml_op_name(tensor->op));
                  split_state = {GGML_BACKEND_SPLIT_AXIS_UNKNOWN, {0}, {1}, 1};
-diff -ruN a/src/ggml-cpu/ggml-cpu.c b/src/ggml-cpu/ggml-cpu.c
---- a/src/ggml-cpu/ggml-cpu.c	2026-11-13 09:13:55.000000000 +0100
-+++ b/src/ggml-cpu/ggml-cpu.c	2026-11-14 06:03:30.396889788 +0100
-@@ -1171,6 +1171,151 @@
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-cpu/ggml-cpu.c b/src/ggml-cpu/ggml-cpu.c
+--- a/src/ggml-cpu/ggml-cpu.c	2026-11-26 07:40:09.000000000 +0100
++++ b/src/ggml-cpu/ggml-cpu.c	2026-11-26 14:19:46.950998889 +0100
+@@ -1193,6 +1193,151 @@
  
  // ggml_compute_forward_mul_mat
  
@@ -242,7 +242,7 @@ diff -ruN a/src/ggml-cpu/ggml-cpu.c b/src/ggml-cpu/ggml-cpu.c
  static void ggml_compute_forward_mul_mat_one_chunk(
      const struct ggml_compute_params * params,
      struct ggml_tensor * dst,
-@@ -1184,6 +1329,13 @@
+@@ -1206,6 +1351,13 @@
      const struct ggml_tensor * src0 = dst->src[0];
      const struct ggml_tensor * src1 = dst->src[1];
  
@@ -256,7 +256,7 @@ diff -ruN a/src/ggml-cpu/ggml-cpu.c b/src/ggml-cpu/ggml-cpu.c
      GGML_TENSOR_BINARY_OP_LOCALS
  
      const bool src1_cont = ggml_is_contiguous(src1);
-@@ -1268,6 +1420,13 @@
+@@ -1294,6 +1446,13 @@
      const struct ggml_tensor * src0 = dst->src[0];
      const struct ggml_tensor * src1 = dst->src[1];
  
@@ -270,7 +270,7 @@ diff -ruN a/src/ggml-cpu/ggml-cpu.c b/src/ggml-cpu/ggml-cpu.c
      const int32_t hint = ggml_get_op_params_i32(dst, 1);
      if (hint == GGML_HINT_SRC0_IS_HADAMARD && !params->use_ref) {
          ggml_compute_forward_fwht(params, dst);
-@@ -2069,6 +2228,14 @@
+@@ -2103,6 +2262,14 @@
              {
                  ggml_compute_forward_glu(params, tensor);
              } break;
@@ -285,7 +285,7 @@ diff -ruN a/src/ggml-cpu/ggml-cpu.c b/src/ggml-cpu/ggml-cpu.c
          case GGML_OP_GET_REL_POS:
              {
                  ggml_compute_forward_get_rel_pos(params, tensor);
-@@ -2367,6 +2534,8 @@
+@@ -2403,6 +2570,8 @@
          case GGML_OP_RMS_NORM:
          case GGML_OP_RMS_NORM_BACK:
          case GGML_OP_L2_NORM:
@@ -294,7 +294,7 @@ diff -ruN a/src/ggml-cpu/ggml-cpu.c b/src/ggml-cpu/ggml-cpu.c
          case GGML_OP_GROUP_NORM:
          case GGML_OP_CONCAT:
          case GGML_OP_MUL_MAT:
-@@ -2891,6 +3060,11 @@
+@@ -2925,6 +3094,11 @@
                      } break;
                  case GGML_OP_MUL_MAT:
                      {
@@ -306,10 +306,10 @@ diff -ruN a/src/ggml-cpu/ggml-cpu.c b/src/ggml-cpu/ggml-cpu.c
                          const enum ggml_type vec_dot_type = type_traits_cpu[node->src[0]->type].vec_dot_type;
                          if (node->src[1]->type != vec_dot_type) {
                              cur = ggml_row_size(vec_dot_type, ggml_nelements(node->src[1]));
-diff -ruN a/src/ggml-cpu/ggml-cpu.cpp b/src/ggml-cpu/ggml-cpu.cpp
---- a/src/ggml-cpu/ggml-cpu.cpp	2026-11-14 08:02:50.657629436 +0100
-+++ b/src/ggml-cpu/ggml-cpu.cpp	2026-11-14 08:02:50.659305538 +0100
-@@ -451,6 +451,31 @@
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-cpu/ggml-cpu.cpp b/src/ggml-cpu/ggml-cpu.cpp
+--- a/src/ggml-cpu/ggml-cpu.cpp	2026-11-26 14:24:30.321197977 +0100
++++ b/src/ggml-cpu/ggml-cpu.cpp	2026-11-26 14:24:49.881145665 +0100
+@@ -452,6 +452,31 @@
                  op->type != GGML_TYPE_IQ1_S   &&
                  op->type != GGML_TYPE_IQ1_M; // missing type_traits.from_float
          case GGML_OP_MUL_MAT:
@@ -341,7 +341,7 @@ diff -ruN a/src/ggml-cpu/ggml-cpu.cpp b/src/ggml-cpu/ggml-cpu.cpp
              if (ggml_get_op_params_i32(op, 1) == GGML_HINT_SRC0_IS_HADAMARD &&
                  src0->type == GGML_TYPE_F32 && op->type == GGML_TYPE_F32) {
                  return src1->type == GGML_TYPE_F32 || src1->type == GGML_TYPE_F16;
-@@ -460,6 +485,24 @@
+@@ -461,6 +486,24 @@
                     src1->type == ggml_get_type_traits_cpu(src0->type)->vec_dot_type ||
                     ((src1->type == GGML_TYPE_F16 || src1->type == GGML_TYPE_BF16) &&
                      ggml_get_type_traits_cpu(src0->type)->vec_dot_type == GGML_TYPE_F32);
@@ -366,10 +366,10 @@ diff -ruN a/src/ggml-cpu/ggml-cpu.cpp b/src/ggml-cpu/ggml-cpu.cpp
          case GGML_OP_SOFT_MAX_BACK: {
              if (op->src[0]->type != GGML_TYPE_F32 || op->src[1]->type != GGML_TYPE_F32) {
                  return false;
-diff -ruN a/src/ggml-cpu/ops.cpp b/src/ggml-cpu/ops.cpp
---- a/src/ggml-cpu/ops.cpp	2026-11-13 09:13:55.000000000 +0100
-+++ b/src/ggml-cpu/ops.cpp	2026-11-14 06:03:30.397752440 +0100
-@@ -12398,3 +12398,145 @@
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-cpu/ops.cpp b/src/ggml-cpu/ops.cpp
+--- a/src/ggml-cpu/ops.cpp	2026-11-26 07:40:09.000000000 +0100
++++ b/src/ggml-cpu/ops.cpp	2026-11-26 14:19:46.951828119 +0100
+@@ -12715,3 +12715,145 @@
          }
      }
  }
@@ -515,10 +515,10 @@ diff -ruN a/src/ggml-cpu/ops.cpp b/src/ggml-cpu/ops.cpp
 +        memset(dst_data + rows * dst->nb[1], 0, (size_t)(rows_padded - rows) * dst->nb[1]);
 +    }
 +}
-diff -ruN a/src/ggml-cpu/ops.h b/src/ggml-cpu/ops.h
---- a/src/ggml-cpu/ops.h	2026-11-13 09:13:55.000000000 +0100
-+++ b/src/ggml-cpu/ops.h	2026-11-14 06:03:30.398188757 +0100
-@@ -117,6 +117,8 @@
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-cpu/ops.h b/src/ggml-cpu/ops.h
+--- a/src/ggml-cpu/ops.h	2026-11-26 07:40:09.000000000 +0100
++++ b/src/ggml-cpu/ops.h	2026-11-26 14:19:46.952241054 +0100
+@@ -119,6 +119,8 @@
  void ggml_compute_forward_mul_mat(const struct ggml_compute_params * params, struct ggml_tensor * dst);
  void ggml_compute_forward_fwht(const struct ggml_compute_params * params, struct ggml_tensor * dst);
  void ggml_compute_forward_opt_step_sgd(const struct ggml_compute_params * params, struct ggml_tensor * dst);
@@ -527,9 +527,9 @@ diff -ruN a/src/ggml-cpu/ops.h b/src/ggml-cpu/ops.h
  #ifdef __cplusplus
  }
  #endif
-diff -ruN a/src/ggml-cuda/fwht.cu b/src/ggml-cuda/fwht.cu
---- a/src/ggml-cuda/fwht.cu	2026-11-13 09:13:55.000000000 +0100
-+++ b/src/ggml-cuda/fwht.cu	2026-11-14 06:03:30.398312168 +0100
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-cuda/fwht.cu b/src/ggml-cuda/fwht.cu
+--- a/src/ggml-cuda/fwht.cu	2026-11-26 07:40:09.000000000 +0100
++++ b/src/ggml-cuda/fwht.cu	2026-11-26 14:19:46.952317665 +0100
 @@ -240,3 +240,73 @@
              return false;
      }
@@ -604,17 +604,17 @@ diff -ruN a/src/ggml-cuda/fwht.cu b/src/ggml-cuda/fwht.cu
 +            return false;
 +    }
 +}
-diff -ruN a/src/ggml-cuda/fwht.cuh b/src/ggml-cuda/fwht.cuh
---- a/src/ggml-cuda/fwht.cuh	2026-11-13 09:13:55.000000000 +0100
-+++ b/src/ggml-cuda/fwht.cuh	2026-11-14 06:03:30.398411950 +0100
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-cuda/fwht.cuh b/src/ggml-cuda/fwht.cuh
+--- a/src/ggml-cuda/fwht.cuh	2026-11-26 07:40:09.000000000 +0100
++++ b/src/ggml-cuda/fwht.cuh	2026-11-26 14:19:46.952369185 +0100
 @@ -4,3 +4,4 @@
  
  // Returns whether the Fast Walsh-Hadamard transform could be used.
  bool ggml_cuda_op_fwht(ggml_backend_cuda_context & ctx, const ggml_tensor * src, ggml_tensor * dst);
 +bool ggml_cuda_op_regular_hadamard(ggml_backend_cuda_context & ctx, const ggml_tensor * src, ggml_tensor * dst, int group_size);
-diff -ruN a/src/ggml-cuda/ggml-cuda.cu b/src/ggml-cuda/ggml-cuda.cu
---- a/src/ggml-cuda/ggml-cuda.cu	2026-11-13 09:13:55.000000000 +0100
-+++ b/src/ggml-cuda/ggml-cuda.cu	2026-11-14 06:03:30.398915417 +0100
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-cuda/ggml-cuda.cu b/src/ggml-cuda/ggml-cuda.cu
+--- a/src/ggml-cuda/ggml-cuda.cu	2026-11-26 07:40:09.000000000 +0100
++++ b/src/ggml-cuda/ggml-cuda.cu	2026-11-26 14:19:46.952655729 +0100
 @@ -29,6 +29,7 @@
  #include "ggml-cuda/fattn.cuh"
  #include "ggml-cuda/fp8.cuh"
@@ -623,7 +623,7 @@ diff -ruN a/src/ggml-cuda/ggml-cuda.cu b/src/ggml-cuda/ggml-cuda.cu
  #include "ggml-cuda/getrows.cuh"
  #include "ggml-cuda/im2col.cuh"
  #include "ggml-cuda/mmf.cuh"
-@@ -2444,6 +2445,11 @@
+@@ -2533,6 +2534,11 @@
  }
  
  static void ggml_cuda_mul_mat(ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, ggml_tensor * dst) {
@@ -635,7 +635,7 @@ diff -ruN a/src/ggml-cuda/ggml-cuda.cu b/src/ggml-cuda/ggml-cuda.cu
      GGML_TENSOR_BINARY_OP_LOCALS
  
      if (ggml_cuda_op_mul_mat_use_fwht(dst) && ggml_cuda_op_fwht(ctx, src1, dst)) {
-@@ -2899,6 +2905,12 @@
+@@ -3003,6 +3009,12 @@
          case GGML_OP_MUL_MAT:
              ggml_cuda_mul_mat(ctx, dst->src[0], dst->src[1], dst);
              break;
@@ -648,7 +648,7 @@ diff -ruN a/src/ggml-cuda/ggml-cuda.cu b/src/ggml-cuda/ggml-cuda.cu
          case GGML_OP_MUL_MAT_ID:
              ggml_cuda_mul_mat_id(ctx, dst);
              break;
-@@ -6257,11 +6269,18 @@
+@@ -6457,11 +6469,18 @@
                  default:
                      return false;
              }
@@ -667,9 +667,9 @@ diff -ruN a/src/ggml-cuda/ggml-cuda.cu b/src/ggml-cuda/ggml-cuda.cu
                  if (a->nb[0] != ggml_element_size(a) || b->nb[0] != ggml_element_size(b)) {
                      return false; // TODO this could in principle be implemented though currently there is no use case.
                  }
-diff -ruN a/src/ggml-cuda/i8-convrot.cu b/src/ggml-cuda/i8-convrot.cu
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-cuda/i8-convrot.cu b/src/ggml-cuda/i8-convrot.cu
 --- a/src/ggml-cuda/i8-convrot.cu	1970-01-01 01:00:00.000000000 +0100
-+++ b/src/ggml-cuda/i8-convrot.cu	2026-11-14 06:03:30.399273493 +0100
++++ b/src/ggml-cuda/i8-convrot.cu	2026-11-26 14:19:46.952955462 +0100
 @@ -0,0 +1,443 @@
 +#include "i8-convrot.cuh"
 +
@@ -1114,9 +1114,9 @@ diff -ruN a/src/ggml-cuda/i8-convrot.cu b/src/ggml-cuda/i8-convrot.cu
 +           group_size > 0 && src->ne[0] % group_size == 0 &&
 +           (group_size == 4 || group_size == 16 || group_size == 64 || group_size == 256);
 +}
-diff -ruN a/src/ggml-cuda/i8-convrot.cuh b/src/ggml-cuda/i8-convrot.cuh
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-cuda/i8-convrot.cuh b/src/ggml-cuda/i8-convrot.cuh
 --- a/src/ggml-cuda/i8-convrot.cuh	1970-01-01 01:00:00.000000000 +0100
-+++ b/src/ggml-cuda/i8-convrot.cuh	2026-11-14 06:03:30.399404535 +0100
++++ b/src/ggml-cuda/i8-convrot.cuh	2026-11-26 14:19:46.953084434 +0100
 @@ -0,0 +1,19 @@
 +#pragma once
 +
@@ -1137,10 +1137,10 @@ diff -ruN a/src/ggml-cuda/i8-convrot.cuh b/src/ggml-cuda/i8-convrot.cuh
 +bool ggml_cuda_supports_i8_mul_mat(const ggml_tensor * op);
 +bool ggml_cuda_supports_quantize_i8_convrot(const ggml_tensor * op);
 +bool ggml_cuda_supports_regular_hadamard(const ggml_tensor * op);
-diff -ruN a/src/ggml-cuda/vendors/hip.h b/src/ggml-cuda/vendors/hip.h
---- a/src/ggml-cuda/vendors/hip.h	2026-11-13 09:13:55.000000000 +0100
-+++ b/src/ggml-cuda/vendors/hip.h	2026-11-14 06:03:30.399453385 +0100
-@@ -20,6 +20,12 @@
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-cuda/vendors/hip.h b/src/ggml-cuda/vendors/hip.h
+--- a/src/ggml-cuda/vendors/hip.h	2026-11-26 07:40:09.000000000 +0100
++++ b/src/ggml-cuda/vendors/hip.h	2026-11-26 14:19:46.953133564 +0100
+@@ -23,6 +23,12 @@
  #define CUDA_R_16F  HIPBLAS_R_16F
  #define CUDA_R_16BF HIPBLAS_R_16B
  #define CUDA_R_32F  HIPBLAS_R_32F
@@ -1153,10 +1153,10 @@ diff -ruN a/src/ggml-cuda/vendors/hip.h b/src/ggml-cuda/vendors/hip.h
  #define CUBLAS_SIDE_RIGHT HIPBLAS_SIDE_RIGHT
  #define CUBLAS_FILL_MODE_UPPER HIPBLAS_FILL_MODE_UPPER
  #define CUBLAS_DIAG_NON_UNIT HIPBLAS_DIAG_NON_UNIT
-diff -ruN a/src/ggml-vulkan/ggml-vulkan-push-constants.h b/src/ggml-vulkan/ggml-vulkan-push-constants.h
---- a/src/ggml-vulkan/ggml-vulkan-push-constants.h	2026-11-13 09:13:55.000000000 +0100
-+++ b/src/ggml-vulkan/ggml-vulkan-push-constants.h	2026-11-14 06:03:30.399536306 +0100
-@@ -867,6 +867,19 @@
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-vulkan/ggml-vulkan-push-constants.h b/src/ggml-vulkan/ggml-vulkan-push-constants.h
+--- a/src/ggml-vulkan/ggml-vulkan-push-constants.h	2026-11-26 07:40:09.000000000 +0100
++++ b/src/ggml-vulkan/ggml-vulkan-push-constants.h	2026-11-26 14:19:46.953216505 +0100
+@@ -958,6 +958,19 @@
      uint32_t num_blocks;
  };
  
@@ -1176,12 +1176,12 @@ diff -ruN a/src/ggml-vulkan/ggml-vulkan-push-constants.h b/src/ggml-vulkan/ggml-
  struct vk_op_flash_attn_split_k_reduce_push_constants {
      uint32_t D;
      uint32_t ne1;
-diff -ruN a/src/ggml-vulkan/ggml-vulkan-types.h b/src/ggml-vulkan/ggml-vulkan-types.h
---- a/src/ggml-vulkan/ggml-vulkan-types.h	2026-11-13 09:13:55.000000000 +0100
-+++ b/src/ggml-vulkan/ggml-vulkan-types.h	2026-11-14 06:03:30.399649508 +0100
-@@ -818,6 +818,9 @@
- 
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-vulkan/ggml-vulkan-types.h b/src/ggml-vulkan/ggml-vulkan-types.h
+--- a/src/ggml-vulkan/ggml-vulkan-types.h	2026-11-26 07:40:09.000000000 +0100
++++ b/src/ggml-vulkan/ggml-vulkan-types.h	2026-11-26 14:19:46.953359777 +0100
+@@ -855,6 +855,9 @@
      vk_pipeline pipeline_matmul_split_k_reduce;
+     vk_pipeline pipeline_matmul_stream_k_fixup;
      vk_pipeline pipeline_quantize_q8_1_x4;
 +    vk_pipeline pipeline_quantize_i8_convrot;
 +    vk_pipeline pipeline_mul_mat_i8_tensorwise;
@@ -1189,10 +1189,10 @@ diff -ruN a/src/ggml-vulkan/ggml-vulkan-types.h b/src/ggml-vulkan/ggml-vulkan-ty
  
      vk_pipeline pipeline_dequant[GGML_TYPE_COUNT];
      vk_pipeline pipeline_dequant_transpose[GGML_TYPE_COUNT]; // fused dequant+transpose for FA quant-KV
-diff -ruN a/src/ggml-vulkan/ggml-vulkan.cpp b/src/ggml-vulkan/ggml-vulkan.cpp
---- a/src/ggml-vulkan/ggml-vulkan.cpp	2026-11-13 09:13:55.000000000 +0100
-+++ b/src/ggml-vulkan/ggml-vulkan.cpp	2026-11-14 06:03:30.400714254 +0100
-@@ -3443,6 +3443,18 @@
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-vulkan/ggml-vulkan.cpp b/src/ggml-vulkan/ggml-vulkan.cpp
+--- a/src/ggml-vulkan/ggml-vulkan.cpp	2026-11-26 07:40:09.000000000 +0100
++++ b/src/ggml-vulkan/ggml-vulkan.cpp	2026-11-26 14:19:46.954414050 +0100
+@@ -3660,6 +3660,18 @@
          ggml_vk_create_pipeline(device, device->pipeline_quantize_q8_1_x4, "quantize_q8_1_x4", quantize_q8_1_x4_len, quantize_q8_1_x4_data, "main", 2, sizeof(vk_quantize_q8_1_push_constants), {32 * device->subgroup_size / 8, 1, 1}, { device->subgroup_size }, 1);
      }
  
@@ -1211,8 +1211,8 @@ diff -ruN a/src/ggml-vulkan/ggml-vulkan.cpp b/src/ggml-vulkan/ggml-vulkan.cpp
      for (uint32_t i = 0; i < p021_max_gqa_ratio; ++i) {
          if (device->subgroup_arithmetic && device->subgroup_require_full_support) {
              ggml_vk_create_pipeline2(device, device->pipeline_mul_mat_vec_p021_f16_f32[i], "mul_mat_vec_p021_f16_f32"+std::to_string(i+1), mul_mat_vec_p021_f16_f32_subgroup_add_len, mul_mat_vec_p021_f16_f32_subgroup_add_data, "main", mul_mat_vec_num_bindings, sizeof(vk_mat_vec_p021_push_constants), {1, 1, 1}, {device->subgroup_size, i + 1}, 1, true, true);
-@@ -7623,6 +7635,154 @@
-     ggml_vk_dispatch_pipeline(ctx, subctx, pipeline, { x_buf, r_buf, p_buf, c_buf, d_buf }, pc, { n_embd, n_tokens, 1 });
+@@ -8213,6 +8225,154 @@
+         { (uint32_t)dst->ne[1], (uint32_t)dst->ne[2], (uint32_t)dst->ne[3] });
  }
  
 +static bool ggml_vk_can_use_quantize_i8_convrot(const vk_device & device, const ggml_tensor * dst) {
@@ -1366,7 +1366,7 @@ diff -ruN a/src/ggml-vulkan/ggml-vulkan.cpp b/src/ggml-vulkan/ggml-vulkan.cpp
  void ggml_vk_mul_mat(ggml_backend_vk_context * ctx, vk_context& subctx, const struct ggml_cgraph * cgraph, int node_idx) {
      ggml_tensor * dst = cgraph->nodes[node_idx];
      ggml_tensor * src0 = dst->src[0];
-@@ -13175,8 +13335,16 @@
+@@ -13916,8 +14076,16 @@
          ggml_vk_leaky_relu(ctx, compute_ctx, src0, node);
  
          break;
@@ -1384,7 +1384,7 @@ diff -ruN a/src/ggml-vulkan/ggml-vulkan.cpp b/src/ggml-vulkan/ggml-vulkan.cpp
  
          break;
      case GGML_OP_MUL_MAT_ID:
-@@ -15970,10 +16138,16 @@
+@@ -16757,10 +16925,16 @@
                  default:
                      return false;
              }
@@ -1401,9 +1401,9 @@ diff -ruN a/src/ggml-vulkan/ggml-vulkan.cpp b/src/ggml-vulkan/ggml-vulkan.cpp
                  if (op->op == GGML_OP_MUL_MAT_ID) {
                      if (!ggml_vk_use_mul_mat_vec_id(op)) {
                          const ggml_tensor * ids = op->src[2];
-diff -ruN a/src/ggml-vulkan/vulkan-shaders/mul_mat_i8_tensorwise.comp b/src/ggml-vulkan/vulkan-shaders/mul_mat_i8_tensorwise.comp
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-vulkan/vulkan-shaders/mul_mat_i8_tensorwise.comp b/src/ggml-vulkan/vulkan-shaders/mul_mat_i8_tensorwise.comp
 --- a/src/ggml-vulkan/vulkan-shaders/mul_mat_i8_tensorwise.comp	1970-01-01 01:00:00.000000000 +0100
-+++ b/src/ggml-vulkan/vulkan-shaders/mul_mat_i8_tensorwise.comp	2026-11-14 06:03:30.401512516 +0100
++++ b/src/ggml-vulkan/vulkan-shaders/mul_mat_i8_tensorwise.comp	2026-11-26 14:19:46.955198289 +0100
 @@ -0,0 +1,62 @@
 +#version 450
 +
@@ -1467,9 +1467,9 @@ diff -ruN a/src/ggml-vulkan/vulkan-shaders/mul_mat_i8_tensorwise.comp b/src/ggml
 +        data_d[row * p.n + output_index] = value;
 +    }
 +}
-diff -ruN a/src/ggml-vulkan/vulkan-shaders/mul_mat_i8_tensorwise_cm1.comp b/src/ggml-vulkan/vulkan-shaders/mul_mat_i8_tensorwise_cm1.comp
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-vulkan/vulkan-shaders/mul_mat_i8_tensorwise_cm1.comp b/src/ggml-vulkan/vulkan-shaders/mul_mat_i8_tensorwise_cm1.comp
 --- a/src/ggml-vulkan/vulkan-shaders/mul_mat_i8_tensorwise_cm1.comp	1970-01-01 01:00:00.000000000 +0100
-+++ b/src/ggml-vulkan/vulkan-shaders/mul_mat_i8_tensorwise_cm1.comp	2026-11-14 06:03:30.401577707 +0100
++++ b/src/ggml-vulkan/vulkan-shaders/mul_mat_i8_tensorwise_cm1.comp	2026-11-26 14:19:46.955247659 +0100
 @@ -0,0 +1,94 @@
 +#version 460
 +
@@ -1565,9 +1565,9 @@ diff -ruN a/src/ggml-vulkan/vulkan-shaders/mul_mat_i8_tensorwise_cm1.comp b/src/
 +        }
 +    }
 +}
-diff -ruN a/src/ggml-vulkan/vulkan-shaders/quantize_i8_convrot.comp b/src/ggml-vulkan/vulkan-shaders/quantize_i8_convrot.comp
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-vulkan/vulkan-shaders/quantize_i8_convrot.comp b/src/ggml-vulkan/vulkan-shaders/quantize_i8_convrot.comp
 --- a/src/ggml-vulkan/vulkan-shaders/quantize_i8_convrot.comp	1970-01-01 01:00:00.000000000 +0100
-+++ b/src/ggml-vulkan/vulkan-shaders/quantize_i8_convrot.comp	2026-11-14 06:03:30.401642408 +0100
++++ b/src/ggml-vulkan/vulkan-shaders/quantize_i8_convrot.comp	2026-11-26 14:19:46.955293610 +0100
 @@ -0,0 +1,102 @@
 +#version 450
 +
@@ -1671,10 +1671,10 @@ diff -ruN a/src/ggml-vulkan/vulkan-shaders/quantize_i8_convrot.comp b/src/ggml-v
 +        quantize_row(row);
 +    }
 +}
-diff -ruN a/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
---- a/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp	2026-11-13 09:13:55.000000000 +0100
-+++ b/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp	2026-11-14 06:03:30.401729319 +0100
-@@ -951,6 +951,14 @@
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+--- a/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp	2026-11-26 07:40:09.000000000 +0100
++++ b/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp	2026-11-26 14:19:46.955362341 +0100
+@@ -971,6 +971,14 @@
      string_to_spv("quantize_q8_1_x4", "quantize_q8_1.comp", {{"QBLOCK_X4", "1"}});
      string_to_spv("quantize_q8_1_x4_subgroup", "quantize_q8_1.comp", {{"QBLOCK_X4", "1"}, {"USE_SUBGROUPS", "1"}});
  
@@ -1689,38 +1689,38 @@ diff -ruN a/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/src/ggml-vul
      string_to_spv("mul_f32", "mul.comp", {{"A_TYPE", "float"}, {"B_TYPE", "float"}, {"D_TYPE", "float"}, {"FLOAT_TYPE", "float"}});
  
      string_to_spv("div_f32", "div.comp", {{"A_TYPE", "float"}, {"B_TYPE", "float"}, {"D_TYPE", "float"}, {"FLOAT_TYPE", "float"}});
-diff -ruN a/src/ggml.c b/src/ggml.c
---- a/src/ggml.c	2026-11-13 09:13:55.000000000 +0100
-+++ b/src/ggml.c	2026-11-14 06:03:52.098507687 +0100
-@@ -1112,9 +1112,12 @@
-     "OPT_STEP_SGD",
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/src/ggml.c b/src/ggml.c
+--- a/src/ggml.c	2026-11-26 07:40:09.000000000 +0100
++++ b/src/ggml.c	2026-11-26 14:20:22.634672923 +0100
+@@ -1118,9 +1118,12 @@
+     "SLEEP",
  
-     "GLU",
+     "SIGMOID_BACK",
 +
 +    "REGULAR_HADAMARD",
 +    "QUANTIZE_I8_CONVROT",
  };
  
--static_assert(GGML_OP_COUNT == 99, "GGML_OP_COUNT != 99");
-+static_assert(GGML_OP_COUNT == 101, "GGML_OP_COUNT != 101");
+-static_assert(GGML_OP_COUNT == 101, "GGML_OP_COUNT != 101");
++static_assert(GGML_OP_COUNT == 103, "GGML_OP_COUNT != 103");
  
  static const char * GGML_OP_SYMBOL[GGML_OP_COUNT] = {
      "none",
-@@ -1225,9 +1228,12 @@
-     "sgd(x)",
+@@ -1235,9 +1238,12 @@
+     "sleep(x)",
  
-     "glu(x)",
+     "sigmoid_back(x)",
 +
 +    "hadamard(x)",
 +    "quantize_i8_convrot(x)",
  };
  
--static_assert(GGML_OP_COUNT == 99, "GGML_OP_COUNT != 99");
-+static_assert(GGML_OP_COUNT == 101, "GGML_OP_COUNT != 101");
+-static_assert(GGML_OP_COUNT == 101, "GGML_OP_COUNT != 101");
++static_assert(GGML_OP_COUNT == 103, "GGML_OP_COUNT != 103");
  
  static_assert(GGML_OP_POOL_COUNT == 2, "GGML_OP_POOL_COUNT != 2");
  
-@@ -3384,6 +3390,96 @@
+@@ -3409,6 +3415,96 @@
      ggml_set_op_params_i32(a, 1, hint_i32);
  }
  
@@ -1817,10 +1817,11 @@ diff -ruN a/src/ggml.c b/src/ggml.c
  // ggml_mul_mat_id
  
  /*
-diff -ruN a/tests/CMakeLists.txt b/tests/CMakeLists.txt
---- a/tests/CMakeLists.txt	2026-11-13 09:13:55.000000000 +0100
-+++ b/tests/CMakeLists.txt	2026-11-14 06:03:30.402792424 +0100
-@@ -186,5 +186,15 @@
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+--- a/tests/CMakeLists.txt	2026-11-26 14:24:30.321327849 +0100
++++ b/tests/CMakeLists.txt	2026-11-26 14:24:49.901766991 +0100
+@@ -185,6 +185,16 @@
+ add_test(NAME ${TEST_TARGET} COMMAND $<TARGET_FILE:${TEST_TARGET}>)
  set_property(TEST ${TEST_TARGET} PROPERTY ENVIRONMENT "LLVM_PROFILE_FILE=${TEST_TARGET}.profraw")
  
 +#
@@ -1836,9 +1837,9 @@ diff -ruN a/tests/CMakeLists.txt b/tests/CMakeLists.txt
  if (NOT GGML_BACKEND_DL)
      #
      # test-opt
-diff -ruN a/tests/test-int8-convrot.cpp b/tests/test-int8-convrot.cpp
+diff -ruN '--exclude=*.rej' '--exclude=*.orig' a/tests/test-int8-convrot.cpp b/tests/test-int8-convrot.cpp
 --- a/tests/test-int8-convrot.cpp	1970-01-01 01:00:00.000000000 +0100
-+++ b/tests/test-int8-convrot.cpp	2026-11-14 06:03:30.402850745 +0100
++++ b/tests/test-int8-convrot.cpp	2026-11-26 14:19:46.956355903 +0100
 @@ -0,0 +1,312 @@
 +#include "ggml-backend.h"
 +#include "ggml.h"
