@@ -1,0 +1,51 @@
+diff -ruN a/src/ggml-sycl/fused-gemm-esimd.cpp b/src/ggml-sycl/fused-gemm-esimd.cpp
+--- a/src/ggml-sycl/fused-gemm-esimd.cpp	2026-11-26 07:40:09.000000000 +0100
++++ b/src/ggml-sycl/fused-gemm-esimd.cpp	2026-11-27 15:23:17.241101214 +0100
+@@ -1,5 +1,10 @@
+ #include "fused-gemm-esimd.hpp"
+ 
++// The ESIMD translation unit includes invoke_simd.hpp. On aarch64 that
++// header redefines one template because __regcall is empty. The header
++// stubs the entry points; Xe dpas is not built here.
++#if !defined(__aarch64__)
++
+ #include <sycl/ext/intel/esimd.hpp>
+ #include <sycl/ext/intel/esimd/xmx/dpas.hpp>
+ #include <sycl/ext/intel/experimental/grf_size_properties.hpp>
+@@ -1158,3 +1163,4 @@
+ GROUPED_GEMM_ESIMD_INSTANCE(block_q6_K)
+ GROUPED_GEMM_ESIMD_INSTANCE(block_q5_K)
+ GROUPED_GEMM_ESIMD_INSTANCE(block_q4_K)
++#endif // !__aarch64__
+diff -ruN a/src/ggml-sycl/fused-gemm-esimd.hpp b/src/ggml-sycl/fused-gemm-esimd.hpp
+--- a/src/ggml-sycl/fused-gemm-esimd.hpp	2026-11-26 07:40:09.000000000 +0100
++++ b/src/ggml-sycl/fused-gemm-esimd.hpp	2026-11-27 15:23:17.240378886 +0100
+@@ -21,6 +21,21 @@
+                                                   std::is_same_v<block_q_t, block_q5_K> ||
+                                                   std::is_same_v<block_q_t, block_q6_K>;
+ 
++#if defined(__aarch64__)
++// icpx on aarch64 treats __regcall as a no-op, so invoke_simd.hpp cannot
++// compile fused-gemm-esimd.cpp. Callers fall back to joint_matrix.
++template <typename block_q_t, typename T, int NW>
++inline bool ggml_sycl_grouped_gemm_esimd(const char *, size_t, const ggml_sycl_grouped_gemm_tile *,
++                                          const T *, float *, int, int, int,
++                                          const ggml_sycl_grouped_gemm_rows &, bool, int64_t,
++                                          dpct::queue_ptr) {
++    return false;
++}
++
++inline bool ggml_sycl_grouped_gemm_esimd_enabled() {
++    return false;
++}
++#else
+ template <typename block_q_t, typename T, int NW>
+ bool ggml_sycl_grouped_gemm_esimd(const char * src0_dd, size_t expert_stride, const ggml_sycl_grouped_gemm_tile * tiles,
+                                   const T * packed, float * dst, int M, int Npad, int K,
+@@ -29,5 +44,6 @@
+ 
+ // GGML_SYCL_MMID_ESIMD: 1 (default) takes the ESIMD kernel above where it applies, 0 never does
+ bool ggml_sycl_grouped_gemm_esimd_enabled();
++#endif
+ 
+ #endif // GGML_SYCL_FUSED_GEMM_ESIMD_HPP

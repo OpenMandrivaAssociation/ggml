@@ -179,6 +179,10 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 #      Including arm_neon.h there never returns from Itanium mangling.
 #      Host compiles do not define __SYCL_DEVICE_ONLY__, so CPU/HIP
 #      still include the headers.
+# 0007: icpx on aarch64 treats __regcall as a no-op, so invoke_simd.hpp
+#      redefines one template twice and fused-gemm-esimd.cpp fails
+#      (ABF 702842). That kernel is Xe dpas. aarch64 returns false and
+#      fused-gemm.cpp keeps the joint_matrix path.
 # Keep after all preamble tags: %patchlist is a section-like directive.
 %patchlist
 0001-llvm23-cdna1-mfma-bf16-short.patch
@@ -187,6 +191,7 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 0004-max-name-160-and-i8-convrot.patch
 0005-solve-tri-trsm-loop.patch
 0006-sycl-device-skip-arm-neon.patch
+0007-sycl-esimd-skip-aarch64.patch
 
 %description
 ggml is a tensor library for machine learning with integer quantization
