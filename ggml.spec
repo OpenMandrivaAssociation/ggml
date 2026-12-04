@@ -23,7 +23,7 @@
 
 Summary:		Tensor library for machine learning
 Name:			ggml
-Version:		1.1.1
+Version:		1.2.0
 Release:		1
 License:		MIT
 Group:			System/Libraries
@@ -142,10 +142,8 @@ BuildOption:	-DCMAKE_CXX_COMPILER=clang++
 BuildOption:	-DGGML_HIP:BOOL=OFF
 %endif
 
-# 0001: LLVM 23 CDNA MFMA bf16 builtins take short vectors, not __bf16.
-#      gfx908 mfma_f32_16x16x8bf16 is E2s; gfx90a+ mfma_f32_16x16x16bf16_1k
-#      is E4s. 0.28 already uses short for RDNA3/RDNA4 WMMA. ABF
-#      684110/684111 died on gfx908; the x4 operand would fail next.
+# 0001 dropped: 1.2.0 already passes short vectors to the CDNA MFMA
+#      bf16 builtins.
 
 # 0002: test-quantize-{perf,fns} with GGML_BACKEND_DL via get_proc_address.
 #      1.0 added test_f8_e4m3, which called ggml_get_type_traits_cpu
@@ -155,13 +153,14 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 # 0004: GGML_MAX_NAME 160 (sd.cpp Flux/SDXL tensor names) + ComfyUI
 #      int8_tensorwise/convrot ops. CPU + Vulkan native; HIP uses
 #      hipblasGemmEx I8→I32 with a naive kernel fallback (Vega etc.).
-#      Upstream 1.1.1 is OP_COUNT 101 (SLEEP, SIGMOID_BACK) and RPC 10.0.2.
-#      The two extra ops make OP_COUNT 103 and RPC patch 10.0.3.
+#      Upstream 1.2.0 is OP_COUNT 101 and RPC 11.0.0. The two extra ops
+#      make OP_COUNT 103 and RPC patch 11.0.1. Do not reuse the 1.1.1
+#      major-10 patch numbers.
 #      Must not revert 0002's get_proc_address quantize exports
 #      (ABF 649598–600 %pgo: "CPU backend does not export quantize API").
-#      ggml_mul_mat_i8_tensorwise is declared after ggml_mul_mat_id
-#      closes. 1.0's parameter list is four lines; a declaration inserted
-#      inside it does not compile (ABF 690508/690509).
+#      ggml_mul_mat_i8_tensorwise is declared after ggml_mul_mat_id_ext.
+#      A declaration inserted inside a parameter list does not compile
+#      (ABF 690508/690509).
 #      The new ggml_cpu_supports_op cases go after MUL_MAT's return.
 #      Inserted inside that expression, clang reports "expected
 #      expression" on the case label (ABF 690537).
@@ -185,7 +184,6 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 #      fused-gemm.cpp keeps the joint_matrix path.
 # Keep after all preamble tags: %patchlist is a section-like directive.
 %patchlist
-0001-llvm23-cdna1-mfma-bf16-short.patch
 0002-backend-dl-quantize-tests.patch
 0003-test-backend-ops-case-counter.patch
 0004-max-name-160-and-i8-convrot.patch
