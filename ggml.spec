@@ -523,7 +523,8 @@ export CMAKE_BUILD_DIR=_OMV_sycl_build
 	-DCMAKE_SKIP_RPATH:BOOL=OFF \
 	-DCMAKE_INSTALL_RPATH=%{_libdir}/intel-llvm/lib \
 	-DCMAKE_MODULE_LINKER_FLAGS="$(printf '%%s' "$LDFLAGS" | sed -e 's#-Wl,--no-undefined##')"
-ninja -v
+# icpx -O3 -fsycl at full nproc is killed (711876). Two jobs fit a 64G builder.
+ninja -v -j2
 test -f bin/libggml-sycl.so
 install -pm 755 bin/libggml-sycl.so %{buildroot}%{backend_dir}/libggml-sycl.so
 cd "$_top"
