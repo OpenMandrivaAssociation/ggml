@@ -63,7 +63,6 @@ BuildRequires:	clang >= %{rocm_llvm_maj_ver}
 %endif
 %if %{with sycl}
 # Host C files use system clang. icpx is the C++/device compiler.
-BuildRequires:	clang
 BuildRequires:	intel-llvm
 BuildRequires:	onemath-devel
 BuildRequires:	onednn-devel
