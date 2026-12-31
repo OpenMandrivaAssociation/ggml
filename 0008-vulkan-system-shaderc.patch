@@ -1,0 +1,26 @@
+# Vulkan 1.4 downloads Shaderc and its glslang/SPIRV-Tools copies.
+# The build has no network. Cooker already has shaderc.
+--- a/src/ggml-vulkan/cmake/shaderc.cmake
++++ b/src/ggml-vulkan/cmake/shaderc.cmake
+@@ -2,7 +2,21 @@
+ 
+ set(GGML_VULKAN_SHADERC_SOURCE_DIR "" CACHE PATH "Use a local Shaderc checkout with its third_party dependencies")
+ 
++# Offline builds cannot FetchContent Shaderc. The system library provides
++# the same shaderc::CompileOptions API.
++option(GGML_VULKAN_SYSTEM_SHADERC "Link the system shaderc instead of downloading Shaderc" OFF)
++
+ function(ggml_vk_add_shaderc)
++    if (GGML_VULKAN_SYSTEM_SHADERC)
++        find_package(PkgConfig REQUIRED)
++        find_package(Threads REQUIRED)
++        pkg_check_modules(SHADERC REQUIRED IMPORTED_TARGET shaderc)
++        add_library(ggml-vulkan-system-shaderc INTERFACE)
++        target_link_libraries(ggml-vulkan-system-shaderc INTERFACE PkgConfig::SHADERC Threads::Threads)
++        add_library(ggml-vulkan::shaderc ALIAS ggml-vulkan-system-shaderc)
++        return()
++    endif()
++
+     set(build_dir "${CMAKE_BINARY_DIR}/vk-shaderc")
+ 
+     # The private configure needs the target toolchain even when the shader metadata generator uses the host toolchain.

@@ -114,6 +114,8 @@ BuildOption:	-DGGML_OPENCL_USE_ADRENO_KERNELS:BOOL=OFF
 # Qualcomm's prebuilt Adreno library is downloaded at configure time.
 # The build has no network, and that blob is not built from source.
 BuildOption:	-DGGML_OPENCL_USE_ADRENO_BIN_KERNELS:BOOL=OFF
+# Vulkan 1.4 FetchContent-downloads Shaderc. Link the packaged library.
+BuildOption:	-DGGML_VULKAN_SYSTEM_SHADERC:BOOL=ON
 %if %{with rocm}
 # Modern HIP: host CXX and HIP language both use clang++ (not the hipcc
 # wrapper). CMake rejects CMAKE_HIP_COMPILER=hipcc. Using CXX=hipcc is
@@ -179,6 +181,8 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 #      (ABF 702842). That kernel is Xe dpas. aarch64 stubs the grouped
 #      and the dense entry points; fused-gemm.cpp keeps joint_matrix.
 #      The cpp is included twice. The guard starts after the NW preamble.
+# 0008: the Vulkan backend downloads Shaderc at configure time. Cooker
+#      already has shaderc, and the build has no network (ABF 725460).
 # Keep after all preamble tags: %patchlist is a section-like directive.
 %patchlist
 0002-backend-dl-quantize-tests.patch
@@ -186,6 +190,7 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 0005-solve-tri-trsm-loop.patch
 0006-sycl-device-skip-arm-neon.patch
 0007-sycl-esimd-skip-aarch64.patch
+0008-vulkan-system-shaderc.patch
 
 %description
 ggml is a tensor library for machine learning with integer quantization
