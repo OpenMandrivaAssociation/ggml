@@ -1116,7 +1116,7 @@
 @@ -0,0 +1,19 @@
 +#pragma once
 +
-+#include "common.cuh"
++#include "common-context.cuh"
 +
 +bool ggml_cuda_op_quantize_i8_convrot(
 +        ggml_backend_cuda_context & ctx,
