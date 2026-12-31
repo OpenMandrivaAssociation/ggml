@@ -160,7 +160,8 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 #      int8_tensorwise/convrot ops. CPU + Vulkan native; HIP uses
 #      hipblasGemmEx I8→I32 with a naive kernel fallback (Vega etc.).
 #      Upstream 1.4.0 is OP_COUNT 101 and RPC 12.0.0. The two extra ops
-#      make OP_COUNT 103 and RPC patch 12.0.1.
+#      make OP_COUNT 103 and RPC patch 12.0.1. 0009 moves the
+#      test-backend-ops count. Those ops stay in TEST_GROUP_OTHER.
 #      The get_proc_address quantize exports stay in this ggml-cpu.cpp
 #      hunk (ABF 649598: "CPU backend does not export quantize API").
 #      I8 MUL_MAT support is checked before the F32/BF16 result gate.
@@ -183,6 +184,8 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 #      The cpp is included twice. The guard starts after the NW preamble.
 # 0008: the Vulkan backend downloads Shaderc at configure time. Cooker
 #      already has shaderc, and the build has no network (ABF 725460).
+# 0009: test-backend-ops/common.h still asserted GGML_OP_COUNT == 101
+#      after 0004 added two ops (ABF 725485).
 # Keep after all preamble tags: %patchlist is a section-like directive.
 %patchlist
 0002-backend-dl-quantize-tests.patch
@@ -191,6 +194,7 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 0006-sycl-device-skip-arm-neon.patch
 0007-sycl-esimd-skip-aarch64.patch
 0008-vulkan-system-shaderc.patch
+0009-test-backend-ops-op-count.patch
 
 %description
 ggml is a tensor library for machine learning with integer quantization

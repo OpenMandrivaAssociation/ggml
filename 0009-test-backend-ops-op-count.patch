@@ -1,0 +1,15 @@
+# The two ops added by 0004 (REGULAR_HADAMARD, QUANTIZE_I8_CONVROT)
+# raise GGML_OP_COUNT from 101 to 103. test_op_group() already returns
+# TEST_GROUP_OTHER for unknown ops, so only this count needs to move.
+# ABF 725485 stopped in the test-backend-ops static_assert.
+--- a/tests/test-backend-ops/common.h
++++ b/tests/test-backend-ops/common.h
+@@ -293,7 +293,7 @@
+ 
+ // when adding a ggml op: list it here if its tests belong in a group other than TEST_GROUP_OTHER,
+ // then update the count
+-static_assert(GGML_OP_COUNT == 101, "GGML_OP_COUNT changed: check the group of the new op in test_op_group()");
++static_assert(GGML_OP_COUNT == 103, "GGML_OP_COUNT changed: check the group of the new op in test_op_group()");
+ 
+ test_group test_op_group(ggml_op op);
+ 
