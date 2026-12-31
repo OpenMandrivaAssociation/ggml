@@ -1,3 +1,7 @@
+# icpx's spir64 device pass keeps the host __ARM_NEON / SVE macros.
+# Including arm_neon.h there never returns from Itanium mangling.
+# Host compiles do not define __SYCL_DEVICE_ONLY__.
+#
 --- a/src/ggml-impl.h
 +++ b/src/ggml-impl.h
 @@ -12,11 +12,14 @@

@@ -23,7 +23,7 @@
 
 Summary:		Tensor library for machine learning
 Name:			ggml
-Version:		1.2.0
+Version:		1.4.0
 Release:		1
 License:		MIT
 Group:			System/Libraries
@@ -111,6 +111,9 @@ BuildOption:	-DGGML_AVX512:BOOL=OFF
 %ifnarch %{aarch64}
 BuildOption:	-DGGML_OPENCL_USE_ADRENO_KERNELS:BOOL=OFF
 %endif
+# Qualcomm's prebuilt Adreno library is downloaded at configure time.
+# The build has no network, and that blob is not built from source.
+BuildOption:	-DGGML_OPENCL_USE_ADRENO_BIN_KERNELS:BOOL=OFF
 %if %{with rocm}
 # Modern HIP: host CXX and HIP language both use clang++ (not the hipcc
 # wrapper). CMake rejects CMAKE_HIP_COMPILER=hipcc. Using CXX=hipcc is
@@ -143,34 +146,28 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 
 # 0001 dropped: 1.2.0 already passes short vectors to the CDNA MFMA
 #      bf16 builtins.
+# 0003 dropped: 1.4 split test-backend-ops into tests/test-backend-ops/*.cpp.
+#      -o still skips inside eval_perf via matches_filter, so the old
+#      progress counter is not needed for PGO.
 
-# 0002: test-quantize-{perf,fns} with GGML_BACKEND_DL via get_proc_address.
-#      1.0 added test_f8_e4m3, which called ggml_get_type_traits_cpu
-#      directly and failed to link (ABF 690551).
-# 0003: [i/N] progress; apply -o before counting so N is cases that run.
-#      1.1 moved the driver into test_backend(); the counter lives there.
+# 0002: test-quantize-{perf,fns} resolve ggml_get_type_traits_cpu and
+#      ggml_cpu_init through get_proc_address when GGML_BACKEND_DL is on
+#      (ABF 690551). The export itself is in 0004's ggml-cpu.cpp so that
+#      file is not split across patches.
 # 0004: GGML_MAX_NAME 160 (sd.cpp Flux/SDXL tensor names) + ComfyUI
 #      int8_tensorwise/convrot ops. CPU + Vulkan native; HIP uses
 #      hipblasGemmEx I8→I32 with a naive kernel fallback (Vega etc.).
-#      Upstream 1.2.0 is OP_COUNT 101 and RPC 11.0.0. The two extra ops
-#      make OP_COUNT 103 and RPC patch 11.0.1. Do not reuse the 1.1.1
-#      major-10 patch numbers.
-#      Must not revert 0002's get_proc_address quantize exports
-#      (ABF 649598–600 %pgo: "CPU backend does not export quantize API").
-#      ggml_mul_mat_i8_tensorwise is declared after ggml_mul_mat_id_ext.
-#      A declaration inserted inside a parameter list does not compile
-#      (ABF 690508/690509).
-#      The new ggml_cpu_supports_op cases go after MUL_MAT's return.
-#      Inserted inside that expression, clang reports "expected
-#      expression" on the case label (ABF 690537).
-#      The tests/CMakeLists.txt hunk has to apply after 0002, which
-#      inserts test-quantize-* before if(NOT GGML_BACKEND_DL) and leaves
-#      one blank line there. The pristine file has two, and patch
-#      --fuzz=0 rejects that context (ABF 690496/690498). Do not widen
-#      the prelude: a repeat of set(TEST_TARGET test-quantize-*) is
-#      rejected by patch 2.8 even when the bytes match.
-#      0.25.1 moved Vulkan pipeline fields and push constants into
-#      ggml-vulkan-types.h and ggml-vulkan-push-constants.h.
+#      Upstream 1.4.0 is OP_COUNT 101 and RPC 12.0.0. The two extra ops
+#      make OP_COUNT 103 and RPC patch 12.0.1.
+#      The get_proc_address quantize exports stay in this ggml-cpu.cpp
+#      hunk (ABF 649598: "CPU backend does not export quantize API").
+#      I8 MUL_MAT support is checked before the F32/BF16 result gate.
+#      Inside that expression, clang reports "expected expression" on a
+#      case label (ABF 690537).
+#      Vulkan pipeline fields live in ggml-vulkan-types.h and push
+#      constants in ggml-vulkan-push-constants.h. 1.4 dispatches MUL_MAT
+#      through ggml_cuda_op_mul_mat, so the I8 kernel returns from
+#      ggml_cuda_mul_mat in mm.cu before the separate scale pass.
 # 0005: oneMath's generic BLAS implements trsm but not trsm_batch.
 #      solve_tri loops column_major::trsm. SYCL only.
 # 0006: icpx's spir64 device pass keeps the host __ARM_NEON / SVE macros.
@@ -179,12 +176,12 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 #      still include the headers.
 # 0007: icpx on aarch64 treats __regcall as a no-op, so invoke_simd.hpp
 #      redefines one template twice and fused-gemm-esimd.cpp fails
-#      (ABF 702842). That kernel is Xe dpas. aarch64 returns false and
-#      fused-gemm.cpp keeps the joint_matrix path.
+#      (ABF 702842). That kernel is Xe dpas. aarch64 stubs the grouped
+#      and the dense entry points; fused-gemm.cpp keeps joint_matrix.
+#      The cpp is included twice. The guard starts after the NW preamble.
 # Keep after all preamble tags: %patchlist is a section-like directive.
 %patchlist
 0002-backend-dl-quantize-tests.patch
-0003-test-backend-ops-case-counter.patch
 0004-max-name-160-and-i8-convrot.patch
 0005-solve-tri-trsm-loop.patch
 0006-sycl-device-skip-arm-neon.patch
@@ -370,7 +367,7 @@ export CMAKE_BUILD_PARALLEL_LEVEL=6
 #
 # Plugins land next to the test binary under _OMV_rpm_build/bin and are
 # discovered via the executable directory; libggml*.so live under src/.
-# test-quantize-* work with GGML_BACKEND_DL via 0002 patch.
+# test-quantize-* work with GGML_BACKEND_DL via 0002 and the export in 0004.
 #
 # mock rpmbuild_timeout is 40h for the *whole* build (two compiles + training).
 # ABF 648966 (aarch64) was SIGKILL'd at 144308s during test-backend-ops perf:
