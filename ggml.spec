@@ -135,8 +135,11 @@ BuildOption:	-DCMAKE_HIP_ARCHITECTURES="%{rocm_gpu_targets}"
 # clang compiles every --offload-arch in one process. That SIGKILL'd
 # mmvq.cu on the 64G x86 builders (684130). One device arch at a time
 # keeps the full GPU target list. aarch64 already linked this HIP build.
+# The x86_64 HIP DSO is past 2GB, so R_X86_64_PC32 cannot reach rodata
+# in mmq-instance-q3_k (ABF 725567). The host code model has to be large.
+# Device code keeps its own model.
 %ifnarch aarch64
-BuildOption:	-DCMAKE_HIP_FLAGS="--rocm-path=%{_prefix} --rocm-device-lib-path=%{_libdir}/amdgcn/bitcode --offload-jobs=1"
+BuildOption:	-DCMAKE_HIP_FLAGS="--rocm-path=%{_prefix} --rocm-device-lib-path=%{_libdir}/amdgcn/bitcode --offload-jobs=1 -Xarch_host -mcmodel=large"
 %else
 BuildOption:	-DCMAKE_HIP_FLAGS="--rocm-path=%{_prefix} --rocm-device-lib-path=%{_libdir}/amdgcn/bitcode"
 %endif
