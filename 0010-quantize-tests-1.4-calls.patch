@@ -1,0 +1,23 @@
+# 1.4.0 added two direct ggml_get_type_traits_cpu calls that 0002 does not
+# rewrite. With GGML_BACKEND_DL the symbol is in the CPU plugin, so
+# test-quantize-fns failed to link (ABF 725502).
+--- a/tests/test-quantize-fns.cpp
++++ b/tests/test-quantize-fns.cpp
+@@ -429,7 +429,7 @@
+ // q8_0 nrc=2: bytes 0-7,16-23 and bytes 8-15,24-31 of a block nearly cancel (+-2e5 each, small block sum), so fp32 conversion of the partial sums loses precision.
+ // Adjacent blocks use different scales, odd block count tests the tail.
+ static int test_vec_dot_q8_0_nrc2_cancel(bool verbose) {
+-    const auto * qfns_cpu = ggml_get_type_traits_cpu(GGML_TYPE_Q8_0);
++    const auto * qfns_cpu = g_ggml_get_type_traits_cpu(GGML_TYPE_Q8_0);
+     if (qfns_cpu->nrows != 2) {
+         return 0;
+     }
+@@ -537,7 +537,7 @@
+ // PTQ1_0 round trip exactly. The scales are exact in fp16, so any difference is a codec bug.
+ static int test_ptq1_0_roundtrip(bool verbose) {
+     const auto * qfns     = ggml_get_type_traits(GGML_TYPE_PTQ1_0);
+-    const auto * qfns_cpu = ggml_get_type_traits_cpu(GGML_TYPE_PTQ1_0);
++    const auto * qfns_cpu = g_ggml_get_type_traits_cpu(GGML_TYPE_PTQ1_0);
+     static_assert(GGML_TYPE_PTQ1_0 == 143, "published PTQ1_0 tensor type");
+     if (qfns->blck_size != 128 || qfns->type_size != 28 || ggml_blck_size(GGML_TYPE_TQ1_0) != 256) {
+         return 1;

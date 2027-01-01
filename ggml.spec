@@ -186,6 +186,10 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 #      already has shaderc, and the build has no network (ABF 725460).
 # 0009: test-backend-ops/common.h still asserted GGML_OP_COUNT == 101
 #      after 0004 added two ops (ABF 725485).
+# 0010: 1.4.0 calls ggml_get_type_traits_cpu directly from the q8_0
+#      nrc=2 test and the PTQ1_0 round trip. 0002 does not rewrite
+#      those, so test-quantize-fns does not link when the CPU backend
+#      is a plugin (ABF 725502).
 # Keep after all preamble tags: %patchlist is a section-like directive.
 %patchlist
 0002-backend-dl-quantize-tests.patch
@@ -195,6 +199,7 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 0007-sycl-esimd-skip-aarch64.patch
 0008-vulkan-system-shaderc.patch
 0009-test-backend-ops-op-count.patch
+0010-quantize-tests-1.4-calls.patch
 
 %description
 ggml is a tensor library for machine learning with integer quantization
