@@ -135,11 +135,8 @@ BuildOption:	-DCMAKE_HIP_ARCHITECTURES="%{rocm_gpu_targets}"
 # clang compiles every --offload-arch in one process. That SIGKILL'd
 # mmvq.cu on the 64G x86 builders (684130). One device arch at a time
 # keeps the full GPU target list. aarch64 already linked this HIP build.
-# The x86_64 HIP DSO is past 2GB, so R_X86_64_PC32 cannot reach rodata
-# in mmq-instance-q3_k (ABF 725567). The host code model has to be large.
-# Device code keeps its own model.
 %ifnarch aarch64
-BuildOption:	-DCMAKE_HIP_FLAGS="--rocm-path=%{_prefix} --rocm-device-lib-path=%{_libdir}/amdgcn/bitcode --offload-jobs=1 -Xarch_host -mcmodel=large"
+BuildOption:	-DCMAKE_HIP_FLAGS="--rocm-path=%{_prefix} --rocm-device-lib-path=%{_libdir}/amdgcn/bitcode --offload-jobs=1"
 %else
 BuildOption:	-DCMAKE_HIP_FLAGS="--rocm-path=%{_prefix} --rocm-device-lib-path=%{_libdir}/amdgcn/bitcode"
 %endif
@@ -193,6 +190,10 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 #      nrc=2 test and the PTQ1_0 round trip. 0002 does not rewrite
 #      those, so test-quantize-fns does not link when the CPU backend
 #      is a plugin (ABF 725502).
+# 0011: device -g is stored in the HIP fatbin. Twelve gfx targets then
+#      make libggml-hip.so larger than 2GB, so R_X86_64_PC32 (725567)
+#      and, with -mcmodel=large, R_X86_64_TLSGD / R_X86_64_PLT32 (725571)
+#      cannot reach. -Xarch_device -g0 drops that debug and leaves host -g.
 # Keep after all preamble tags: %patchlist is a section-like directive.
 %patchlist
 0002-backend-dl-quantize-tests.patch
@@ -203,6 +204,7 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 0008-vulkan-system-shaderc.patch
 0009-test-backend-ops-op-count.patch
 0010-quantize-tests-1.4-calls.patch
+0011-hip-device-no-debug.patch
 
 %description
 ggml is a tensor library for machine learning with integer quantization

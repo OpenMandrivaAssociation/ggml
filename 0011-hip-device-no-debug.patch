@@ -1,0 +1,15 @@
+# Device -g is stored in the fatbin, which is an allocated section.
+# Twelve gfx targets then push libggml-hip.so past 2GB. R_X86_64_PC32,
+# and the TLS/PLT relocs that -mcmodel=large still emits, cannot span
+# that (ABF 725567, 725571). This option is applied after CMake's -g.
+# Host debug info is unchanged.
+--- a/src/ggml-hip/CMakeLists.txt
++++ b/src/ggml-hip/CMakeLists.txt
+@@ -75,6 +75,7 @@ ggml_add_backend_library(ggml-hip
+                        )
+ 
+ target_compile_options(ggml-hip PRIVATE "-include" "${CMAKE_CURRENT_SOURCE_DIR}/../ggml-cuda/device-pass.h")
++target_compile_options(ggml-hip PRIVATE -Xarch_device -g0)
+ 
+ # TODO: do not use CUDA definitions for HIP
+ if (NOT GGML_BACKEND_DL)
