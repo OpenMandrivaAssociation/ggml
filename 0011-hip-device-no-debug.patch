@@ -6,7 +6,7 @@
 --- a/src/ggml-hip/CMakeLists.txt
 +++ b/src/ggml-hip/CMakeLists.txt
 @@ -75,6 +75,7 @@ ggml_add_backend_library(ggml-hip
-                        )
+                         )
  
  target_compile_options(ggml-hip PRIVATE "-include" "${CMAKE_CURRENT_SOURCE_DIR}/../ggml-cuda/device-pass.h")
 +target_compile_options(ggml-hip PRIVATE -Xarch_device -g0)
