@@ -10,9 +10,11 @@
 
 # Intel SYCL/Level Zero plugin. Built from this source package so it
 # cannot drift from ggml. icpx cannot share a compiler with the HIP/PGO
-# build, so it is a second cmake (see %%install). intel-llvm is packaged
-# for these arches; --without sycl if a builder lacks the stack.
-%ifarch x86_64 znver1 aarch64
+# build, so it is a second cmake (see %%install). aarch64 icpx treats
+# __regcall as a no-op, so invoke_simd.hpp does not compile (ABF 725568).
+# 1.4.0 includes that header from several kernels, not only the ESIMD
+# TU that 0007 stubs, so the backend is x86_64 and znver1 only.
+%ifarch x86_64 znver1
 %bcond_without sycl
 %else
 %bcond_with sycl
@@ -178,10 +180,11 @@ BuildOption:	-DGGML_HIP:BOOL=OFF
 #      Host compiles do not define __SYCL_DEVICE_ONLY__, so CPU/HIP
 #      still include the headers.
 # 0007: icpx on aarch64 treats __regcall as a no-op, so invoke_simd.hpp
-#      redefines one template twice and fused-gemm-esimd.cpp fails
-#      (ABF 702842). That kernel is Xe dpas. aarch64 stubs the grouped
-#      and the dense entry points; fused-gemm.cpp keeps joint_matrix.
-#      The cpp is included twice. The guard starts after the NW preamble.
+#      redefines one template twice (ABF 702842). That kernel is Xe dpas.
+#      1.4.0 also includes the header from xmx-compat.hpp (ABF 725568),
+#      so the SYCL backend is not built on aarch64. The stub stays for
+#      this one TU. The cpp is included twice. The guard starts after
+#      the NW preamble.
 # 0008: the Vulkan backend downloads Shaderc at configure time. Cooker
 #      already has shaderc, and the build has no network (ABF 725460).
 # 0009: test-backend-ops/common.h still asserted GGML_OP_COUNT == 101
